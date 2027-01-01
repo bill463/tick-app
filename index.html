@@ -4,218 +4,65 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tick: class attendance by QR code</title>
-<meta name="description" content="Tick is an Android app for class attendance. The lecturer shows a QR code, students scan it, and everyone can see the record.">
-<meta name="theme-color" content="#CFE0FF">
+<meta name="description" content="Tick is an Android app for class attendance. The lecturer shows a QR code and students scan it to be marked present.">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='15' fill='%231F5AA6'/%3E%3Cpath d='M9 15.5l4 4 8-9' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preload" href="assets/sg-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(assets/sg-500.woff2) format("woff2")}
-@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(assets/sg-700.woff2) format("woff2")}
-@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(assets/inter-400.woff2) format("woff2")}
-@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(assets/inter-600.woff2) format("woff2")}
-:root{--ink:#10203A;--soft:#46556F;--blue:#1F5AA6;--sky:#CFE0FF;--line:#D9E0EC;--white:#fff}
+@font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(assets/geist.woff2) format("woff2")}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font:400 17px/1.6 Inter,system-ui,sans-serif;color:var(--ink);background:var(--white)}
-img{display:block;max-width:100%;height:auto}
-h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
-h1{font-size:clamp(2.7rem,6.2vw,5rem);font-weight:700}
-h2{font-size:clamp(1.95rem,3.8vw,2.9rem);font-weight:700}
-h3{font-size:1.3rem;font-weight:700;letter-spacing:-.01em;line-height:1.25}
-p{text-wrap:pretty}
-a{color:inherit}
-:focus-visible{outline:3px solid #F2A900;outline-offset:3px;border-radius:6px}
-.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
-.skip{position:absolute;left:-999px}
-.skip:focus{left:16px;top:16px;z-index:9;background:#fff;padding:10px 16px}
-
-.hero{background:var(--sky);position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;width:min(1000px,120vw);aspect-ratio:1;border-radius:50%;right:-16%;top:-30%;
-  background:radial-gradient(circle at 34% 70%,#fff 0,#BFD5FF 32%,#7DA8F3 78%,#6C9AEC 100%)}
-.hero>*{position:relative}
-.top{display:flex;align-items:center;justify-content:space-between;padding-block:22px}
-.brand{display:flex;align-items:center;gap:10px;font:700 1.35rem "Space Grotesk",sans-serif;text-decoration:none}
-.top nav a{font-weight:600;font-size:.95rem;text-decoration:none;padding:10px 0;margin-left:26px}
-.top nav a:hover{text-decoration:underline;text-underline-offset:5px}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:40px;align-items:center;padding-block:36px 0}
-.hero-copy{padding-bottom:72px}
-.hero-copy>p{font-size:1.18rem;color:#2A3B58;max-width:33rem;margin-top:22px}
-.get{display:flex;align-items:center;gap:26px;margin-top:34px}
-.button{display:inline-block;background:var(--ink);color:#fff;font-weight:600;font-size:1.05rem;text-decoration:none;padding:17px 30px;border-radius:16px}
-.button:hover{background:var(--blue)}
-.get small{display:block;font-size:.9rem;color:#2A3B58;margin-top:10px}
-.scan{display:none;align-items:center;gap:14px;font-size:.92rem;line-height:1.4;color:#2A3B58}
-.scan svg{width:112px;height:112px;background:#fff;border-radius:14px;padding:9px;flex:none}
-.phones{position:relative;height:540px}
-.phones img{position:absolute;width:264px;top:0}
-.phones .back{right:0;top:84px}
-.phones .front{left:0}
-
-section{padding-block:104px}
-.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:44px;margin-top:52px;counter-reset:s}
-.steps li{counter-increment:s}
-.shot{height:390px;overflow:hidden;border-bottom:2px solid var(--ink)}
-.shot img{width:min(270px,100%);margin-inline:auto}
-.steps h3{margin-top:22px}
-.steps h3::before{content:counter(s) ". "}
-.steps p{color:var(--soft);margin-top:8px}
-
-.who{padding-top:0}
-.row{display:grid;grid-template-columns:300px minmax(0,1fr);gap:clamp(40px,8vw,110px);align-items:center}
-.row+.row{margin-top:96px;grid-template-columns:minmax(0,1fr) 300px}
-.row+.row img{order:2}
-dl{margin-top:30px}
-dl div{padding-block:18px;border-top:1px solid var(--line)}
-dt{font-weight:600}
-dd{margin:3px 0 0;color:var(--soft);max-width:60ch}
-
-.install{background:var(--blue);color:#fff}
-.install-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(36px,7vw,90px)}
-.install p{color:#DCE8FB;margin-top:18px}
-.install .button{background:#fff;color:var(--ink);margin-top:30px}
-.install .button:hover{background:var(--sky)}
-.install ol{padding-left:1.5rem}
-.install li{padding:0 0 22px 10px}
-.install li::marker{font:700 1.15rem "Space Grotesk",sans-serif}
-.install li strong{display:block;font-weight:600;font-size:1.08rem}
-.install li span{color:#DCE8FB}
-
-.ask{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(36px,7vw,90px)}
-details{border-top:1px solid var(--line)}
-details:last-child{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;font-weight:600;padding:18px 34px 18px 0;list-style:none;position:relative}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";position:absolute;right:6px;top:12px;font:500 1.6rem/1.5 "Space Grotesk",sans-serif;color:var(--blue)}
-details[open] summary::after{content:"\2013"}
-details p{color:var(--soft);padding-bottom:20px;max-width:60ch}
-
-footer{border-top:1px solid var(--line);padding-block:34px;font-size:.93rem;color:var(--soft)}
-footer .wrap{display:flex;gap:16px 40px;justify-content:space-between;align-items:center;flex-wrap:wrap}
-footer .brand{color:var(--ink)}
-
-@media (min-width:901px) and (hover:hover){.scan.ready{display:flex}}
-@media (max-width:900px){
-  body{font-size:16.5px}
-  section{padding-block:72px}
-  .hero-grid,.install-grid,.ask{grid-template-columns:1fr}
-  .hero-copy{padding-bottom:0}
-  .phones{height:380px;width:min(420px,100%);margin-inline:auto}
-  .phones img{width:min(210px,51%)}
-  .steps{grid-template-columns:1fr;gap:52px;max-width:420px;margin-inline:auto}
-  .row,.row+.row{grid-template-columns:1fr;gap:36px}
-  .row+.row img{order:0}
-  .row img{width:250px;margin-inline:auto}
-  .row+.row{margin-top:72px}
+body{font:400 17px/1.6 Geist,system-ui,sans-serif;color:#0F1B2D;background:#fff;-webkit-text-size-adjust:100%}
+.wrap{width:min(1040px,100% - 48px);margin-inline:auto}
+h1,h2,h3{text-wrap:balance}
+h1{font-size:clamp(2.5rem,5.4vw,3.9rem);font-weight:600;line-height:1.06;letter-spacing:-.04em}
+h2{font-size:1.75rem;font-weight:600;letter-spacing:-.025em;line-height:1.2}
+h3{font-size:1.06rem;font-weight:600}
+p{color:#526075;text-wrap:pretty}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:1.2rem;letter-spacing:-.02em;padding-block:26px}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:56px;align-items:center;padding-block:28px 88px}
+.hero p{font-size:1.16rem;max-width:30rem;margin-top:20px}
+.button{display:inline-block;margin-top:32px;padding:14px 26px;border-radius:10px;background:#1F5AA6;color:#fff;font-weight:500;text-decoration:none}
+.button:hover{background:#174782}
+.button:focus-visible{outline:3px solid #F2A900;outline-offset:3px}
+.hero .note{font-size:.92rem;margin-top:14px}
+.hero img{display:block;width:min(270px,100%);height:auto;margin-inline:auto}
+.how{border-top:1px solid #E4E9F0;padding-block:72px 80px}
+ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:32px}
+li b{display:block;color:#1F5AA6;font-weight:600;font-size:1.06rem;margin-bottom:6px}
+li p{margin-top:6px}
+footer{border-top:1px solid #E4E9F0;padding-block:26px;font-size:.9rem}
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr;gap:48px;padding-block:20px 64px}
+  .hero img{width:220px}
+  .how{padding-block:56px}
+  ol{grid-template-columns:1fr;gap:28px}
+  .button{display:block;text-align:center}
 }
-@media (max-width:560px){.top nav a:first-child{display:none}.get .button{text-align:center;display:block}.get,.get>div{width:100%}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="hero">
-  <div class="wrap top">
-    <a class="brand" href="#"><svg width="32" height="32" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#1F5AA6"/><path d="M9 15.5l4 4 8-9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tick</a>
-    <nav aria-label="Page"><a href="#how">How it works</a><a href="#install">Install</a></nav>
-  </div>
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <h1>Attendance without the paper sheet</h1>
-      <p>Your lecturer shows a QR code. You scan it with Tick and you are marked present. Both of you can see the record from then on.</p>
-      <div class="get">
-        <div>
-          <a class="button" href="tick.apk" download>Download for Android</a>
-          <small>Free, 35 MB, Android 7 or newer</small>
-        </div>
-        <div class="scan" id="scan"><div id="qr"></div><span>On a computer?<br>Scan this with<br>your phone.</span></div>
-      </div>
-    </div>
-    <div class="phones">
-      <img class="back" src="assets/success.webp" width="640" height="1347" alt="Student's phone: You're checked in, Present at 8:35">
-      <img class="front" src="assets/live.webp" width="640" height="1347" alt="Lecturer's phone showing a QR code, with 47 of 58 students checked in">
-    </div>
-  </div>
-</header>
-
-<main id="main">
-<section id="how">
-  <div class="wrap">
-    <h2>What happens in class</h2>
-    <ol class="steps">
-      <li><div class="shot"><img loading="lazy" src="assets/live.webp" width="640" height="1347" alt=""></div>
-        <h3>The lecturer starts a session</h3><p>A QR code appears on their phone or the projector. It changes every 10 seconds, so a photo sent to a friend stops working.</p></li>
-      <li><div class="shot"><img loading="lazy" src="assets/scan.webp" width="640" height="1347" alt=""></div>
-        <h3>Students scan it</h3><p>Open Tick, tap Scan and point the camera. There is nothing to type and no sheet to pass around.</p></li>
-      <li><div class="shot"><img loading="lazy" src="assets/success.webp" width="640" height="1347" alt=""></div>
-        <h3>Everyone is counted</h3><p>Each student sees Present or Late straight away. When the session ends, anyone who did not scan is marked absent.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="who">
-  <div class="wrap">
-    <div class="row">
-      <img loading="lazy" src="assets/schedule.webp" width="640" height="1347" alt="Schedule screen with three classes, one marked as moved from Friday">
-      <div><h2>For students</h2>
-        <dl>
-          <div><dt>Know where you stand</dt><dd>See your attendance in every course, and whether you are below the minimum.</dd></div>
-          <div><dt>Hear about changed classes</dt><dd>When a class is moved, added or cancelled, Tick tells you and updates your schedule.</dd></div>
-          <div><dt>Times the way you say them</dt><dd>Classes show both the usual clock and Ethiopian local time, with a reminder 15 minutes before.</dd></div>
-          <div><dt>Course files in one place</dt><dd>Download slides and notes once, then open them without internet.</dd></div>
-        </dl></div>
-    </div>
-    <div class="row">
-      <img loading="lazy" src="assets/reports.webp" width="640" height="1347" alt="Reports screen with the class average and students listed lowest first">
-      <div><h2>For lecturers</h2>
-        <dl>
-          <div><dt>No internet in the room? Still fine</dt><dd>Scan your students' codes offline. Tick uploads the session when you are connected again.</dd></div>
-          <div><dt>Spot who is falling behind</dt><dd>Reports list the students with the lowest attendance first, and export to a spreadsheet file.</dd></div>
-          <div><dt>Move a class in seconds</dt><dd>Change it once or every week, or cancel it. Your students are told for you.</dd></div>
-          <div><dt>Fix mistakes</dt><dd>Correct any student's record after class, for example to excuse an absence.</dd></div>
-        </dl></div>
-    </div>
-  </div>
-</section>
-
-<section class="install" id="install">
-  <div class="wrap install-grid">
-    <div><h2>Install Tick</h2>
-      <p>Tick is not on the Play Store yet, so Android asks you to confirm before it installs. You only need to allow this once.</p>
-      <a class="button" href="tick.apk" download>Download for Android</a></div>
-    <ol>
-      <li><strong>Download the file</strong><span>If your browser warns about the file type, choose to download it anyway.</span></li>
-      <li><strong>Open it</strong><span>Tap the finished download, or find tick.apk in your Downloads folder.</span></li>
-      <li><strong>Allow your browser to install apps</strong><span>Android opens the setting for you. Switch it on, then go back.</span></li>
-      <li><strong>Tap Install</strong><span>If Play Protect offers to scan the app, let it. Then open Tick and create your account.</span></li>
-    </ol>
-  </div>
-</section>
-
-<section>
-  <div class="wrap ask">
-    <h2>Questions</h2>
+<header class="wrap"><span class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#1F5AA6"/><path d="M9 15.5l4 4 8-9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tick</span></header>
+<main>
+  <section class="wrap hero">
     <div>
-      <details><summary>Who can sign up?</summary><p>Students need an @amu.edu.et email address and their student ID. Lecturers also need the lecturer code from their department.</p></details>
-      <details><summary>Does it work on iPhone?</summary><p>No. Tick is for Android phones only.</p></details>
-      <details><summary>Why does it ask for my camera and location?</summary><p>The camera reads the QR code. Location is used only if your lecturer turns on the location check for a session, and only at the moment you check in.</p></details>
-      <details><summary>How do I get a new version?</summary><p>Download it from this page again and install it over the old one. Your account and records stay.</p></details>
+      <h1>Class attendance with a quick scan</h1>
+      <p>Tick is an Android app for lecturers and students. It replaces the paper attendance sheet with a QR code.</p>
+      <a class="button" href="tick.apk" download>Download for Android</a>
+      <p class="note">Free, 35 MB, Android 7 or newer</p>
     </div>
-  </div>
-</section>
+    <img src="assets/live.webp" width="640" height="1347" alt="Tick on a lecturer's phone: a QR code, with 47 of 58 students checked in">
+  </section>
+  <section class="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol>
+        <li><b>1</b><h3>Install Tick</h3><p>Open the downloaded file. If Android asks, allow your browser to install apps.</p></li>
+        <li><b>2</b><h3>Scan in class</h3><p>Your lecturer shows a QR code. Point your camera at it from the Scan tab.</p></li>
+        <li><b>3</b><h3>You are marked present</h3><p>You and your lecturer both see it, and your attendance updates.</p></li>
+      </ol>
+    </div>
+  </section>
 </main>
-
-<footer><div class="wrap"><span class="brand">Tick</span><span>A student project at Arba Minch University. Not an official university service.</span></div></footer>
-
-<script src="assets/qrcode.js"></script>
-<script>
-// The QR code always points to wherever this page is hosted.
-if (location.protocol.startsWith('http')) {
-  const qr = qrcode(0, 'M');
-  qr.addData(location.origin + location.pathname);
-  qr.make();
-  document.getElementById('qr').innerHTML = qr.createSvgTag({ scalable: true, margin: 0 });
-  document.getElementById('scan').classList.add('ready');
-}
-</script>
+<footer><p class="wrap">A student project at Arba Minch University. Not an official university service.</p></footer>
 </body>
 </html>
