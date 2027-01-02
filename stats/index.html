@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#FAF9F7">
+<title>Tick stats</title>
+<link rel="stylesheet" href="/stats/stats.css">
+<script src="/stats/stats.js" defer></script>
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="/">Tick</a>
+  <div id="tools" hidden><button id="refresh" type="button">Refresh</button><button id="signout" type="button">Sign out</button></div>
+</header>
+
+<main class="wrap">
+  <form id="login" hidden>
+    <h1>Stats</h1>
+    <p>Sign in with your Tick account. Only people on the admin list can see this page.</p>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button class="main" id="signin">Sign in</button>
+  </form>
+
+  <p id="message" role="status"></p>
+
+  <div id="stats" hidden>
+    <h1>Stats</h1>
+    <p class="soft" id="updated"></p>
+    <dl id="numbers"></dl>
+
+    <section>
+      <h2>Sign-ups in the last 30 days</h2>
+      <div id="days" role="img"></div>
+      <div class="ends soft"><span id="firstDay"></span><span id="peak"></span><span>Today</span></div>
+    </section>
+
+    <div class="two">
+      <section><h2>Students by department</h2><div id="departments" class="bars"></div></section>
+      <section><h2>Attendance results</h2><div id="results" class="bars"></div><p class="soft" id="resultsNote"></p></section>
+    </div>
+
+    <section>
+      <div class="head">
+        <h2>Who signed up</h2>
+        <div class="filters">
+          <input id="search" type="search" placeholder="Name, email or ID" aria-label="Search people">
+          <select id="role" aria-label="Show"><option value="">Everyone</option><option value="student">Students</option><option value="lecturer">Lecturers</option></select>
+        </div>
+      </div>
+      <p class="soft" id="peopleCount" role="status"></p>
+      <div class="scroll" tabindex="0" role="region" aria-label="People"><table><thead><tr><th>Name</th><th>Role</th><th>Department or faculty</th><th>Class</th><th>Student ID</th><th class="n">Courses</th><th class="n">Attendance</th><th>Signed up</th></tr></thead><tbody id="people"></tbody></table></div>
+      <button id="more" type="button" hidden>Show more</button>
+    </section>
+
+    <section>
+      <h2>Courses</h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="Courses"><table><thead><tr><th>Course</th><th>Lecturer</th><th class="n">Students</th><th class="n">Sessions</th><th class="n">Attendance</th><th>Last session</th></tr></thead><tbody id="courses"></tbody></table></div>
+    </section>
+  </div>
+</main>
+<div id="tip" hidden></div>
+</body>
+</html>
